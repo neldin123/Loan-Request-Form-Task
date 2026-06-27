@@ -1,0 +1,777 @@
+import { useState } from "react";
+
+// ============================================================
+// EXERCISES DATA
+// ============================================================
+const exercises = [
+  {
+    id: 1,
+    level: "سهل",
+    levelEn: "easy",
+    title: "العداد",
+    desc: "اعمل عداد فيه زرار + وزرار − وزرار reset",
+    hint: "محتاج useState واحد بس بقيمة ابتدائية 0",
+    solution: `function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <h2>{count}</h2>
+      <button onClick={() => setCount(count + 1)}>+</button>
+      <button onClick={() => setCount(count - 1)}>−</button>
+      <button onClick={() => setCount(0)}>Reset</button>
+    </div>
+  );
+}`,
+    Demo: function CounterDemo() {
+      const [count, setCount] = useState(0);
+      return (
+        <div className="demo-center">
+          <div className="big-number">{count}</div>
+          <div className="btn-row">
+            <button className="demo-btn green" onClick={() => setCount(count + 1)}>+</button>
+            <button className="demo-btn red" onClick={() => setCount(count - 1)}>−</button>
+            <button className="demo-btn gray" onClick={() => setCount(0)}>Reset</button>
+          </div>
+        </div>
+      );
+    },
+  },
+  {
+    id: 2,
+    level: "سهل",
+    levelEn: "easy",
+    title: "تبديل الثيم",
+    desc: "اعمل زرار يبدل بين Dark Mode و Light Mode",
+    hint: "استخدم useState بقيمة boolean (true/false)",
+    solution: `function ThemeToggle() {
+  const [isDark, setIsDark] = useState(false);
+
+  return (
+    <div style={{ background: isDark ? "#111" : "#fff",
+                  color: isDark ? "#fff" : "#111" }}>
+      <p>الوضع الحالي: {isDark ? "داكن" : "فاتح"}</p>
+      <button onClick={() => setIsDark(!isDark)}>
+        تبديل الثيم
+      </button>
+    </div>
+  );
+}`,
+    Demo: function ThemeDemo() {
+      const [isDark, setIsDark] = useState(false);
+      return (
+        <div className={`theme-box ${isDark ? "dark" : "light"}`}>
+          <div className="theme-icon">{isDark ? "🌙" : "☀️"}</div>
+          <p>{isDark ? "الوضع الداكن" : "الوضع الفاتح"}</p>
+          <button className="demo-btn toggle" onClick={() => setIsDark(!isDark)}>
+            تبديل الثيم
+          </button>
+        </div>
+      );
+    },
+  },
+  {
+    id: 3,
+    level: "متوسط",
+    levelEn: "medium",
+    title: "قائمة المهام",
+    desc: "اعمل todo list تقدر تضيف مهمة وتشطب عليها لما تخلص",
+    hint: "محتاج useState لـ Array of tasks، وstate تاني لـ input value",
+    solution: `function TodoList() {
+  const [tasks, setTasks] = useState([]);
+  const [input, setInput] = useState("");
+
+  const addTask = () => {
+    if (!input.trim()) return;
+    setTasks([...tasks, { text: input, done: false }]);
+    setInput("");
+  };
+
+  const toggle = (i) => {
+    const updated = tasks.map((t, idx) =>
+      idx === i ? { ...t, done: !t.done } : t
+    );
+    setTasks(updated);
+  };
+
+  return (
+    <div>
+      <input value={input} onChange={(e) => setInput(e.target.value)} />
+      <button onClick={addTask}>إضافة</button>
+      {tasks.map((t, i) => (
+        <p key={i}
+           onClick={() => toggle(i)}
+           style={{ textDecoration: t.done ? "line-through" : "none" }}>
+          {t.text}
+        </p>
+      ))}
+    </div>
+  );
+}`,
+    Demo: function TodoDemo() {
+      const [tasks, setTasks] = useState([]);
+      const [input, setInput] = useState("");
+      const addTask = () => {
+        if (!input.trim()) return;
+        setTasks([...tasks, { text: input, done: false }]);
+        setInput("");
+      };
+      const toggle = (i) => {
+        setTasks(tasks.map((t, idx) => idx === i ? { ...t, done: !t.done } : t));
+      };
+      const remove = (i) => setTasks(tasks.filter((_, idx) => idx !== i));
+      return (
+        <div className="todo-wrap">
+          <div className="todo-input-row">
+            <input
+              className="todo-input"
+              value={input}
+              placeholder="اكتب مهمة..."
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && addTask()}
+            />
+            <button className="demo-btn green small" onClick={addTask}>+</button>
+          </div>
+          <div className="task-list">
+            {tasks.length === 0 && <p className="empty-hint">لا توجد مهام بعد</p>}
+            {tasks.map((t, i) => (
+              <div key={i} className={`task-item ${t.done ? "done" : ""}`}>
+                <span onClick={() => toggle(i)}>{t.done ? "✅" : "⬜"}</span>
+                <span className="task-text" onClick={() => toggle(i)}>{t.text}</span>
+                <span className="del-btn" onClick={() => remove(i)}>🗑</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    },
+  },
+  {
+    id: 4,
+    level: "متوسط",
+    levelEn: "medium",
+    title: "فورم التسجيل",
+    desc: "اعمل فورم فيه name, email, password كلها في object واحد جوه useState",
+    hint: "استخدم useState بـ object واستخدم spread operator عشان تحافظ على باقي الـ fields",
+    solution: `function RegisterForm() {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
+
+  const handleChange = (field, val) => {
+    setForm({ ...form, [field]: val });
+  };
+
+  const handleSubmit = () => {
+    console.log(form);
+  };
+
+  return (
+    <div>
+      <input
+        placeholder="الاسم"
+        value={form.name}
+        onChange={(e) => handleChange("name", e.target.value)}
+      />
+      <input
+        placeholder="الإيميل"
+        value={form.email}
+        onChange={(e) => handleChange("email", e.target.value)}
+      />
+      <input
+        type="password"
+        placeholder="كلمة السر"
+        value={form.password}
+        onChange={(e) => handleChange("password", e.target.value)}
+      />
+      <button onClick={handleSubmit}>تسجيل</button>
+    </div>
+  );
+}`,
+    Demo: function FormDemo() {
+      const [form, setForm] = useState({ name: "", email: "", password: "" });
+      const [submitted, setSubmitted] = useState(false);
+      const handle = (field, val) => setForm({ ...form, [field]: val });
+      return (
+        <div className="form-wrap">
+          {submitted ? (
+            <div className="success-msg">
+              <div className="success-icon">✅</div>
+              <p>تم التسجيل!</p>
+              <p className="form-preview">👤 {form.name} | 📧 {form.email}</p>
+              <button className="demo-btn gray small" onClick={() => { setSubmitted(false); setForm({ name: "", email: "", password: "" }); }}>إعادة</button>
+            </div>
+          ) : (
+            <>
+              <input className="form-input" placeholder="الاسم" value={form.name} onChange={(e) => handle("name", e.target.value)} />
+              <input className="form-input" placeholder="الإيميل" value={form.email} onChange={(e) => handle("email", e.target.value)} />
+              <input className="form-input" type="password" placeholder="كلمة السر" value={form.password} onChange={(e) => handle("password", e.target.value)} />
+              <button className="demo-btn green" onClick={() => form.name && setSubmitted(true)}>تسجيل</button>
+            </>
+          )}
+        </div>
+      );
+    },
+  },
+  {
+    id: 5,
+    level: "صعب",
+    levelEn: "hard",
+    title: "سلة التسوق",
+    desc: "اعمل قائمة منتجات، لما تضغط على منتج يتضاف للسلة، وفي الأخر يظهر الإجمالي",
+    hint: "محتاج useState لـ cart كـ array، واستخدم find أو filter للتحقق من المنتجات المضافة",
+    solution: `const products = [
+  { id: 1, name: "تفاحة", price: 5 },
+  { id: 2, name: "موز", price: 3 },
+  { id: 3, name: "برتقال", price: 7 },
+];
+
+function Cart() {
+  const [cart, setCart] = useState([]);
+
+  const addToCart = (product) => {
+    const exists = cart.find((p) => p.id === product.id);
+    if (exists) {
+      setCart(cart.map((p) =>
+        p.id === product.id ? { ...p, qty: p.qty + 1 } : p
+      ));
+    } else {
+      setCart([...cart, { ...product, qty: 1 }]);
+    }
+  };
+
+  const total = cart.reduce((sum, p) => sum + p.price * p.qty, 0);
+
+  return (
+    <div>
+      {products.map((p) => (
+        <button key={p.id} onClick={() => addToCart(p)}>
+          {p.name} - {p.price} جنيه
+        </button>
+      ))}
+      <hr />
+      {cart.map((p) => (
+        <p key={p.id}>{p.name} × {p.qty} = {p.price * p.qty} جنيه</p>
+      ))}
+      <strong>الإجمالي: {total} جنيه</strong>
+    </div>
+  );
+}`,
+    Demo: function CartDemo() {
+      const products = [
+        { id: 1, name: "🍎 تفاحة", price: 5 },
+        { id: 2, name: "🍌 موز", price: 3 },
+        { id: 3, name: "🍊 برتقال", price: 7 },
+        { id: 4, name: "🍇 عنب", price: 10 },
+      ];
+      const [cart, setCart] = useState([]);
+      const addToCart = (product) => {
+        const exists = cart.find((p) => p.id === product.id);
+        if (exists) {
+          setCart(cart.map((p) => p.id === product.id ? { ...p, qty: p.qty + 1 } : p));
+        } else {
+          setCart([...cart, { ...product, qty: 1 }]);
+        }
+      };
+      const remove = (id) => setCart(cart.filter((p) => p.id !== id));
+      const total = cart.reduce((sum, p) => sum + p.price * p.qty, 0);
+      return (
+        <div className="cart-wrap">
+          <div className="products-grid">
+            {products.map((p) => {
+              const inCart = cart.find((c) => c.id === p.id);
+              return (
+                <button key={p.id} className={`product-btn ${inCart ? "in-cart" : ""}`} onClick={() => addToCart(p)}>
+                  <span>{p.name}</span>
+                  <span className="price">{p.price} ج</span>
+                  {inCart && <span className="badge">{inCart.qty}</span>}
+                </button>
+              );
+            })}
+          </div>
+          <div className="cart-list">
+            {cart.length === 0 ? <p className="empty-hint">السلة فاضية</p> : (
+              <>
+                {cart.map((p) => (
+                  <div key={p.id} className="cart-item">
+                    <span>{p.name} × {p.qty}</span>
+                    <span>{p.price * p.qty} ج</span>
+                    <span className="del-btn" onClick={() => remove(p.id)}>✕</span>
+                  </div>
+                ))}
+                <div className="total-row">الإجمالي: <strong>{total} جنيه</strong></div>
+              </>
+            )}
+          </div>
+        </div>
+      );
+    },
+  },
+];
+
+// ============================================================
+// MAIN APP
+// ============================================================
+export default function App() {
+  const [active, setActive] = useState(0);
+  const [showSolution, setShowSolution] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
+
+  const ex = exercises[active];
+  const Demo = ex.Demo;
+
+  const levelColor = { easy: "#22c55e", medium: "#f59e0b", hard: "#ef4444" };
+
+  return (
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+          font-family: 'IBM Plex Sans Arabic', sans-serif;
+          background: #0f1117;
+          color: #e2e8f0;
+          direction: rtl;
+          min-height: 100vh;
+        }
+
+        .app {
+          max-width: 860px;
+          margin: 0 auto;
+          padding: 2rem 1rem;
+        }
+
+        /* Header */
+        .header {
+          text-align: center;
+          margin-bottom: 2.5rem;
+        }
+        .header h1 {
+          font-size: 2rem;
+          font-weight: 700;
+          background: linear-gradient(135deg, #60a5fa, #a78bfa);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          margin-bottom: .4rem;
+        }
+        .header p { color: #64748b; font-size: .95rem; }
+
+        /* Progress */
+        .progress-bar {
+          display: flex;
+          gap: .5rem;
+          margin-bottom: 2rem;
+          justify-content: center;
+          flex-wrap: wrap;
+        }
+        .prog-step {
+          width: 36px; height: 36px;
+          border-radius: 50%;
+          display: flex; align-items: center; justify-content: center;
+          font-size: .85rem; font-weight: 600;
+          cursor: pointer;
+          border: 2px solid #1e293b;
+          background: #1e293b;
+          color: #64748b;
+          transition: all .2s;
+        }
+        .prog-step.active {
+          border-color: #60a5fa;
+          background: #1e3a5f;
+          color: #60a5fa;
+        }
+        .prog-step.easy { border-color: #22c55e30; }
+        .prog-step.easy.active { border-color: #22c55e; background: #052e16; color: #22c55e; }
+        .prog-step.medium { border-color: #f59e0b30; }
+        .prog-step.medium.active { border-color: #f59e0b; background: #2d1a00; color: #f59e0b; }
+        .prog-step.hard { border-color: #ef444430; }
+        .prog-step.hard.active { border-color: #ef4444; background: #2d0a0a; color: #ef4444; }
+
+        /* Card */
+        .card {
+          background: #1a1f2e;
+          border: 1px solid #252d3d;
+          border-radius: 16px;
+          overflow: hidden;
+        }
+
+        .card-header {
+          padding: 1.5rem;
+          border-bottom: 1px solid #252d3d;
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+
+        .level-badge {
+          font-size: .75rem;
+          font-weight: 600;
+          padding: .25rem .7rem;
+          border-radius: 20px;
+          border: 1px solid;
+        }
+
+        .card-title { font-size: 1.3rem; font-weight: 600; }
+
+        .card-body { padding: 1.5rem; }
+
+        .desc-box {
+          background: #0f1117;
+          border: 1px solid #252d3d;
+          border-radius: 10px;
+          padding: 1rem 1.2rem;
+          margin-bottom: 1rem;
+        }
+        .desc-box p { color: #94a3b8; line-height: 1.7; }
+
+        .hint-box {
+          background: #1a2235;
+          border: 1px solid #1e3a5f;
+          border-radius: 10px;
+          padding: .8rem 1.2rem;
+          margin-bottom: 1.5rem;
+          display: flex;
+          gap: .6rem;
+          align-items: flex-start;
+        }
+        .hint-box span { color: #60a5fa; font-size: .9rem; line-height: 1.6; }
+
+        /* Buttons */
+        .action-row {
+          display: flex;
+          gap: .75rem;
+          flex-wrap: wrap;
+          margin-bottom: 1.5rem;
+        }
+        .action-btn {
+          padding: .55rem 1.2rem;
+          border-radius: 8px;
+          border: 1px solid;
+          font-family: inherit;
+          font-size: .9rem;
+          cursor: pointer;
+          transition: all .2s;
+          font-weight: 500;
+        }
+        .action-btn.sol {
+          background: #1e293b;
+          border-color: #334155;
+          color: #94a3b8;
+        }
+        .action-btn.sol:hover, .action-btn.sol.on {
+          background: #0f172a;
+          border-color: #60a5fa;
+          color: #60a5fa;
+        }
+        .action-btn.demo {
+          background: #1e293b;
+          border-color: #334155;
+          color: #94a3b8;
+        }
+        .action-btn.demo:hover, .action-btn.demo.on {
+          background: #0f172a;
+          border-color: #a78bfa;
+          color: #a78bfa;
+        }
+
+        /* Code block */
+        .code-block {
+          background: #0a0d14;
+          border: 1px solid #252d3d;
+          border-radius: 10px;
+          padding: 1.2rem;
+          overflow-x: auto;
+          margin-bottom: 1.2rem;
+        }
+        .code-block pre {
+          font-family: 'Fira Code', monospace;
+          font-size: .8rem;
+          line-height: 1.7;
+          color: #a9c9ff;
+          direction: ltr;
+          text-align: left;
+        }
+
+        /* Demo area */
+        .demo-area {
+          background: #0f1117;
+          border: 1px solid #252d3d;
+          border-radius: 10px;
+          padding: 1.5rem;
+          margin-bottom: 1.2rem;
+        }
+
+        /* Nav */
+        .nav-row {
+          display: flex;
+          justify-content: space-between;
+          padding: 1rem 1.5rem;
+          border-top: 1px solid #252d3d;
+        }
+        .nav-btn {
+          padding: .55rem 1.4rem;
+          border-radius: 8px;
+          border: 1px solid #334155;
+          background: #1e293b;
+          color: #94a3b8;
+          font-family: inherit;
+          font-size: .9rem;
+          cursor: pointer;
+          transition: all .2s;
+        }
+        .nav-btn:hover:not(:disabled) {
+          background: #0f172a;
+          border-color: #60a5fa;
+          color: #60a5fa;
+        }
+        .nav-btn:disabled { opacity: .3; cursor: default; }
+
+        /* Counter demo */
+        .demo-center { text-align: center; }
+        .big-number {
+          font-size: 4rem;
+          font-weight: 700;
+          color: #60a5fa;
+          margin-bottom: 1rem;
+        }
+        .btn-row { display: flex; gap: .75rem; justify-content: center; }
+        .demo-btn {
+          padding: .5rem 1.2rem;
+          border-radius: 8px;
+          border: none;
+          font-size: 1rem;
+          font-family: inherit;
+          cursor: pointer;
+          font-weight: 600;
+          transition: all .2s;
+        }
+        .demo-btn.green { background: #22c55e; color: #fff; }
+        .demo-btn.red { background: #ef4444; color: #fff; }
+        .demo-btn.gray { background: #334155; color: #94a3b8; }
+        .demo-btn.toggle { background: #a78bfa; color: #fff; }
+        .demo-btn.small { padding: .4rem .9rem; font-size: .85rem; }
+        .demo-btn:hover { opacity: .85; transform: translateY(-1px); }
+
+        /* Theme demo */
+        .theme-box {
+          border-radius: 10px;
+          padding: 1.5rem;
+          text-align: center;
+          transition: all .3s;
+          border: 1px solid #252d3d;
+        }
+        .theme-box.dark { background: #0a0d14; color: #e2e8f0; }
+        .theme-box.light { background: #f8fafc; color: #0f172a; }
+        .theme-icon { font-size: 2.5rem; margin-bottom: .5rem; }
+        .theme-box p { margin-bottom: 1rem; font-size: .95rem; }
+
+        /* Todo */
+        .todo-wrap { display: flex; flex-direction: column; gap: .75rem; }
+        .todo-input-row { display: flex; gap: .5rem; }
+        .todo-input {
+          flex: 1;
+          background: #1a1f2e;
+          border: 1px solid #334155;
+          border-radius: 8px;
+          padding: .5rem .9rem;
+          color: #e2e8f0;
+          font-family: inherit;
+          font-size: .9rem;
+          outline: none;
+          direction: rtl;
+        }
+        .todo-input:focus { border-color: #60a5fa; }
+        .task-list { display: flex; flex-direction: column; gap: .4rem; }
+        .task-item {
+          display: flex;
+          align-items: center;
+          gap: .6rem;
+          padding: .5rem .8rem;
+          background: #1a1f2e;
+          border-radius: 8px;
+          border: 1px solid #252d3d;
+          cursor: pointer;
+          transition: all .2s;
+        }
+        .task-item:hover { border-color: #334155; }
+        .task-item.done .task-text { text-decoration: line-through; color: #475569; }
+        .task-text { flex: 1; font-size: .9rem; }
+        .del-btn { color: #475569; cursor: pointer; font-size: .85rem; }
+        .del-btn:hover { color: #ef4444; }
+        .empty-hint { color: #475569; font-size: .85rem; text-align: center; padding: .5rem; }
+
+        /* Form */
+        .form-wrap { display: flex; flex-direction: column; gap: .75rem; }
+        .form-input {
+          background: #1a1f2e;
+          border: 1px solid #334155;
+          border-radius: 8px;
+          padding: .6rem 1rem;
+          color: #e2e8f0;
+          font-family: inherit;
+          font-size: .9rem;
+          outline: none;
+          direction: rtl;
+          width: 100%;
+        }
+        .form-input:focus { border-color: #60a5fa; }
+        .success-msg { text-align: center; }
+        .success-icon { font-size: 2.5rem; margin-bottom: .5rem; }
+        .form-preview { color: #64748b; font-size: .85rem; margin: .5rem 0 1rem; }
+
+        /* Cart */
+        .cart-wrap { display: flex; flex-direction: column; gap: 1rem; }
+        .products-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+        .product-btn {
+          background: #1a1f2e;
+          border: 1px solid #334155;
+          border-radius: 10px;
+          padding: .75rem;
+          color: #e2e8f0;
+          font-family: inherit;
+          font-size: .9rem;
+          cursor: pointer;
+          position: relative;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          transition: all .2s;
+        }
+        .product-btn:hover { border-color: #60a5fa; }
+        .product-btn.in-cart { border-color: #22c55e; background: #052e16; }
+        .price { color: #94a3b8; font-size: .8rem; }
+        .badge {
+          position: absolute;
+          top: -6px; left: -6px;
+          background: #22c55e;
+          color: #fff;
+          width: 20px; height: 20px;
+          border-radius: 50%;
+          font-size: .7rem;
+          display: flex; align-items: center; justify-content: center;
+          font-weight: 700;
+        }
+        .cart-list {
+          background: #0f1117;
+          border: 1px solid #252d3d;
+          border-radius: 10px;
+          padding: .75rem;
+        }
+        .cart-item {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: .4rem .2rem;
+          border-bottom: 1px solid #1a1f2e;
+          font-size: .9rem;
+          gap: .5rem;
+        }
+        .total-row {
+          padding-top: .6rem;
+          text-align: left;
+          color: #94a3b8;
+          font-size: .9rem;
+        }
+        .total-row strong { color: #22c55e; }
+      `}</style>
+
+      <div className="app">
+        <div className="header">
+          <h1>تدريبات useState</h1>
+          <p>من السهل للصعب — جرب تحل قبل ما تشوف الحل</p>
+        </div>
+
+        {/* Progress */}
+        <div className="progress-bar">
+          {exercises.map((e, i) => (
+            <div
+              key={e.id}
+              className={`prog-step ${e.levelEn} ${active === i ? "active" : ""}`}
+              onClick={() => { setActive(i); setShowSolution(false); setShowDemo(false); }}
+            >
+              {e.id}
+            </div>
+          ))}
+        </div>
+
+        {/* Card */}
+        <div className="card">
+          <div className="card-header">
+            <span
+              className="level-badge"
+              style={{
+                color: levelColor[ex.levelEn],
+                borderColor: levelColor[ex.levelEn] + "55",
+                background: levelColor[ex.levelEn] + "15",
+              }}
+            >
+              {ex.level}
+            </span>
+            <span className="card-title">{ex.title}</span>
+          </div>
+
+          <div className="card-body">
+            <div className="desc-box">
+              <p>📝 {ex.desc}</p>
+            </div>
+
+            <div className="hint-box">
+              <span>💡 {ex.hint}</span>
+            </div>
+
+            <div className="action-row">
+              <button
+                className={`action-btn sol ${showSolution ? "on" : ""}`}
+                onClick={() => setShowSolution(!showSolution)}
+              >
+                {showSolution ? "🙈 إخفاء الحل" : "👁 اظهر الحل"}
+              </button>
+              <button
+                className={`action-btn demo ${showDemo ? "on" : ""}`}
+                onClick={() => setShowDemo(!showDemo)}
+              >
+                {showDemo ? "🙈 إخفاء التجربة" : "▶ جرب النتيجة"}
+              </button>
+            </div>
+
+            {showSolution && (
+              <div className="code-block">
+                <pre>{ex.solution}</pre>
+              </div>
+            )}
+
+            {showDemo && (
+              <div className="demo-area">
+                <Demo />
+              </div>
+            )}
+          </div>
+
+          <div className="nav-row">
+            <button
+              className="nav-btn"
+              disabled={active === 0}
+              onClick={() => { setActive(active - 1); setShowSolution(false); setShowDemo(false); }}
+            >
+              ← السابق
+            </button>
+            <span style={{ color: "#475569", fontSize: ".85rem", alignSelf: "center" }}>
+              {active + 1} / {exercises.length}
+            </span>
+            <button
+              className="nav-btn"
+              disabled={active === exercises.length - 1}
+              onClick={() => { setActive(active + 1); setShowSolution(false); setShowDemo(false); }}
+            >
+              التالي →
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

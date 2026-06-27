@@ -1,0 +1,70 @@
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+form {
+  background-color: rgb(51, 0, 170);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  color: white;
+  width: 40%;
+  /* gap: 15px; */
+  text-align: center;
+  border-radius: 10px;
+  -webkit-border-radius: 10px;
+  -moz-border-radius: 10px;
+  -ms-border-radius: 10px;
+  -o-border-radius: 10px;
+  caret-color: rgb(105, 16, 139);
+}
+input,
+select {
+  margin-top: 10px;
+  padding: 10px;
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  -webkit-border-radius: 10px;
+  -moz-border-radius: 10px;
+  -ms-border-radius: 10px;
+  -o-border-radius: 10px;
+  border: none;
+}
+input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  margin: 10px auto;
+}
+input:focus {
+  outline: none;
+}
+.submit {
+  width: fit-content;
+  margin: 10px auto 0;
+  padding: 10px 15px;
+  border-radius: 6px;
+  -webkit-border-radius: 6px;
+  -moz-border-radius: 6px;
+  -ms-border-radius: 6px;
+  -o-border-radius: 6px;
+  transition: 0.3s;
+  -webkit-transition: 0.3s;
+  -moz-transition: 0.3s;
+  -ms-transition: 0.3s;
+  -o-transition: 0.3s;
+  outline: none;
+  border: none;
+}
+.submit:not(.disabled):hover {
+  background-color: black;
+  color: white;
+}
+label {
+  margin: 10px auto 5px;
+}
+hr {
+  margin-top: 10px;
+}
